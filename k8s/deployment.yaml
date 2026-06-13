@@ -1,0 +1,45 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: grading-service
+  namespace: default
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: grading-service
+  template:
+    metadata:
+      labels:
+        app: grading-service
+    spec:
+      serviceAccountName: grading-service-sa
+      containers:
+        - name: grading-service
+          image: grading-service:latest
+          ports:
+            - containerPort: 8083
+          resources:
+            requests:
+              cpu: "250m"
+              memory: "512Mi"
+            limits:
+              cpu: "1"
+              memory: "1Gi"
+          env:
+            - name: JAVA_OPTS
+              value: "-Xmx768m -Xms256m"
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: grading-service-svc
+  namespace: default
+spec:
+  selector:
+    app: grading-service
+  type: NodePort
+  ports:
+    - port: 8083
+      targetPort: 8083
+      nodePort: 30083
